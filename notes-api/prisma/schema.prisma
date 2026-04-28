@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int      @id @default(autoincrement())
+  username      String   @unique
+  email         String   @unique
+  password_hash String
+  role          String   @default("user") // "user" or "admin"
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  folders Folder[]
+  notes   Note[]
+}
+
+model Folder {
+  id         Int      @id @default(autoincrement())
+  name       String
+  user_id    Int
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  user  User   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  notes Note[]
+
+  @@unique([name, user_id])
+}
+
+model Note {
+  id         Int      @id @default(autoincrement())
+  title      String
+  content    String   @default("")
+  user_id    Int
+  folder_id  Int
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  user   User   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  folder Folder @relation(fields: [folder_id], references: [id], onDelete: Cascade)
+}
